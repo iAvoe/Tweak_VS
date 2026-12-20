@@ -16,7 +16,7 @@ core.tweak.RGB(clip, red, green, blue)
 
 | Parameter        | Type    | Default  | Description                                                                                                                              |
 |------------------|---------|----------|------------------------------------------------------------------------------------------------------------------------------------------|
-| `clip`           | —       | implicit | Video source                                                                                                                             |
+| `clip`           | —       | —        | Video source variable                                                                                                                    |
 | `sat`            | float   | `1.0`    | Chroma saturation multiplier (applied with `hue` as a rotation around 128)                                                               |
 | `hue`            | float   | `0.0`    | Chroma rotation angle in degrees                                                                                                         |
 | `bright`         | float   | `0.0`    | Luma brightness offset, applied around the coring black level                                                                            |
