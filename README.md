@@ -9,9 +9,9 @@ A port of the AviSynth `Tweak()` filter to the VapourSynth v4 API, plus an RGB p
 
 ## Parameters
 
-```
-core.tweak.Tweak(clip, sat, hue, bright, cont, coring, luma)
-core.tweak.RGB(clip, red, green, blue)
+```python
+clip = core.tweak.Tweak(clip, sat, hue, bright, cont, coring, luma)
+clip = core.tweak.RGB(clip, red, green, blue)
 ```
 
 | Parameter        | Type    | Default  | Description                                                                                                                              |
@@ -46,18 +46,18 @@ core.std.LoadPlugin(path=r"tweak.dll")   # autoloaded from a wheel install: skip
 
 clip = core.lsmas.LWLibavSource(r"input.mkv")
 
-core.tweak.Tweak(clip)                                   # identity / defaults
-core.tweak.Tweak(clip, bright=10.0, cont=1.5)            # luma only
-core.tweak.Tweak(clip, hue=90.0, sat=1.5)                # chroma rotation
-core.tweak.Tweak(clip, luma=[20.0, -10.0, 5.0])          # legacy curve
-core.tweak.RGB(clip, red=1.3, green=0.7, blue=1.0)       # per-channel gain
+clip = core.tweak.Tweak(clip)                                   # identity / defaults
+clip = core.tweak.Tweak(clip, bright=10.0, cont=1.5)            # luma only
+clip = core.tweak.Tweak(clip, hue=90.0, sat=1.5)                # chroma rotation
+clip = core.tweak.Tweak(clip, luma=[20.0, -10.0, 5.0])          # legacy curve
+clip = core.tweak.RGB(clip, red=1.3, green=0.7, blue=1.0)       # per-channel gain
 ```
 
 ## Build
 
 The build uses [Meson](https://mesonbuild.com) (`pip install meson ninja`) and a C++17 compiler:
 
-```
+```shell
 meson setup build
 meson compile -C build
 meson test -C build
