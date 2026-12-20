@@ -14,23 +14,26 @@ core.tweak.Tweak(clip, sat, hue, bright, cont, coring, luma)
 core.tweak.RGB(clip, red, green, blue)
 ```
 
-| Parameter  | Type     | Default | Description                                                                             |
-|------------|----------|---------|-------------------------------------------------------------------------------------------|
-| `clip`     | —        | implicit | Video source                                                                            |
-| `sat`      | float    | `1.0`   | Chroma saturation multiplier (applied with `hue` as a rotation around 128)             |
-| `hue`      | float    | `0.0`   | Chroma rotation angle in degrees                                                       |
-| `bright`   | float    | `0.0`   | Luma brightness offset, applied around the coring black level                          |
-| `cont`     | float    | `1.0`   | Luma contrast multiplier                                                              |
-| `coring`   | int      | `true`  | Clamp to the broadcast-safe range: luma `16..235`, chroma `16..240` (scaled to bitdepth) |
-| `luma`     | float[]  | none    | Legacy piecewise-linear luma gain curve; each entry is a percentage (-100..); positions are evenly spaced over the normalized luma range |
-| `red green blue` | float | `1.0` | `RGB` only: per-plane gain multipliers, applied as a round-half clamped LUT           |
+| Parameter        | Type    | Default  | Description                                                                                                                              |
+|------------------|---------|----------|------------------------------------------------------------------------------------------------------------------------------------------|
+| `clip`           | —       | implicit | Video source                                                                                                                             |
+| `sat`            | float   | `1.0`    | Chroma saturation multiplier (applied with `hue` as a rotation around 128)                                                               |
+| `hue`            | float   | `0.0`    | Chroma rotation angle in degrees                                                                                                         |
+| `bright`         | float   | `0.0`    | Luma brightness offset, applied around the coring black level                                                                            |
+| `cont`           | float   | `1.0`    | Luma contrast multiplier                                                                                                                 |
+| `coring`         | int     | `true`   | Clamp to the broadcast-safe range: luma `16..235`, chroma `16..240` (scaled to bitdepth)                                                 |
+| `luma`           | float[] | none     | Legacy piecewise-linear luma gain curve; each entry is a percentage (-100..); positions are evenly spaced over the normalized luma range |
+| `red green blue` | float   | `1.0`    | `RGB` only: per-plane gain multipliers, applied as a round-half clamped LUT                                                              |
+
+> Unlike the [ColorBalance](https://github.com/iAvoe/ColorBalance_VS_AVS_Plus) project replacing `coring` to `range`, this project kept coring to better mimic the original AviSynth filter
+> So it's a design choice, and can be changed or fitted to use `range` if needed.
 
 ### Behavior
 
 - **Input formats (`Tweak`)**: non-RGB clips (YUV and gray), 8-bit integer, 9–16-bit integer and 32-bit float. RGB clips are rejected — use `RGB` for those.
 - **Input formats (`RGB`)**: any constant-format clip; non-RGB input is converted to RGB24 via `resize.Spline36`, then the gain LUT is applied per plane. 8/16-bit integer and 32-bit float RGB are supported natively.
 - **Luma math**: `val = (val - black) * cont + bright + black` with `black = 16 << (bits-8)` when `coring` is on, else `0`; the legacy `luma` curve multiplies the normalized value before that. 8-bit uses a scalar 256-entry LUT, 9–16-bit a vectorized LUT lookup, float a SIMD affine (no curve) or scalar double math (curve).
-- **Hue/saturation**: `U' = (U - c) * cos(hue) * sat - (V - c) * sin(hue) * sat + c`, `V'` with the opposite sign, where `c = 128 << (bits-8)`; results clamped to `16..240` (scaled) when `coring` is on. Skipped for gray clips and when `sat == 1 && hue == 0`.
+- **Hue/sat**: `U' = (U - c) * cos(hue) * sat - (V - c) * sin(hue) * sat + c`, `V'` with the opposite sign, where `c = 128 << (bits-8)`; results clamped to `16..240` (scaled) when `coring` is on. Skipped for gray clips and when `sat == 1 && hue == 0`.
 - **Frame properties**: copied via `newVideoFrame(..., src, core)`; the filter runs under `fmParallel` and its state is read-only after creation.
 
 ### Examples
