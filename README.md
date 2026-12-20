@@ -26,6 +26,7 @@ core.tweak.RGB(clip, red, green, blue)
 | `red green blue` | float   | `1.0`    | `RGB` only: per-plane gain multipliers, applied as a round-half clamped LUT                                                              |
 
 > Unlike the [ColorBalance](https://github.com/iAvoe/ColorBalance_VS_AVS_Plus) project replacing `coring` to `range`, this project kept coring to better mimic the original AviSynth filter
+>
 > So it's a design choice, and can be changed or fitted to use `range` if needed.
 
 ### Behavior
