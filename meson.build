@@ -1,7 +1,7 @@
 project('tweak', 'cpp',
   default_options : ['buildtype=release', 'b_ndebug=if-release', 'cpp_std=c++17'],
   meson_version : '>=0.63.0',
-  version : '0.3'
+  version : '0.4'
 )
 
 # One plugin file for the VapourSynth API 4 entry point (VapourSynthPluginInit2).
