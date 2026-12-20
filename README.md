@@ -1,7 +1,6 @@
 # Tweak — VapourSynth luma and chroma adjustment filter
 
-A port of the AviSynth `Tweak()` filter to the VapourSynth v4 API, plus an RGB per-channel gain filter. The plugin is a single `tweak.dll` (API R4, entry point `VapourSynthPluginInit2`); the SIMD kernels are split per platform into static libraries and selected at run time from the CPU, mirroring the layout of the ColorBalance project.
-This project is built on top of [Noctem/vapoursynth-tweak](https://github.com/Noctem/vapoursynth-tweak).
+A port of the AviSynth `Tweak()` filter to the VapourSynth v4 API, plus an RGB per-channel gain filter. The plugin is a single library (`tweak.dll` / `libtweak.so` / `libtweak.dylib`, API R4, entry point `VapourSynthPluginInit2`); SIMD kernels are split per platform into static libraries and selected at run time from the CPU. This project is built on top of [Noctem/vapoursynth-tweak](https://github.com/Noctem/vapoursynth-tweak).
 
 - Runtime: VapourSynth API R4 (`xyz.noctem.tweak`, namespace `tweak`)
 - Build: Meson + C++17; MSVC, MinGW/GCC or Clang; no link dependency on the VapourSynth library
@@ -72,10 +71,10 @@ python test/test_tweak.py        # end-to-end against the installed core; pass a
 
 ### SIMD
 
-| Platform | Levels                                | Selection                          |
-|----------|---------------------------------------|------------------------------------|
-| x86-64   | scalar, AVX, AVX2                     | at run time from the CPU           |
-| AArch64  | scalar, NEON                          | NEON always (baseline), scalar otherwise |
+| Platform | Levels            | Selection                                |
+|----------|-------------------|------------------------------------------|
+| x86-64   | scalar, AVX, AVX2 | at run time from the CPU                 |
+| AArch64  | scalar, NEON      | NEON always (baseline), scalar otherwise |
 
 Each level is a separate static library compiled with its own instruction-set flags (`/arch:AVX`, `/arch:AVX2`, `-mavx`…), so no wider instruction is ever emitted for the baseline code. The 8-bit LUT stays scalar (there is no cheap 256-entry vector gather); the 16-bit LUT uses an AVX2 `vpgatherdd` table lookup / NEON table lookup; the float affine uses AVX/NEON. Floating-point contraction (FMA) is disabled so every level returns exactly the pixels of the scalar code; `meson test` verifies this byte for byte on the build machine.
 
@@ -86,18 +85,18 @@ Each level is a separate static library compiled with its own instruction-set fl
 
 ## File description
 
-| File                                | Description                                                                        |
-|-------------------------------------|------------------------------------------------------------------------------------|
-| `src/tweak_vs.cpp`                  | VapourSynth API v4 frontend: parameter parsing, `Tweak`/`RGB` filters, `VapourSynthPluginInit2` |
-| `src/tweak_simd.h` / `src/tweak_simd.cpp` | Kernel interface, CPU detection (`DetectX86Level`), scalar reference kernels, LUT builders |
-| `src/tweak_x86_avx.cpp`             | x86-64 AVX kernels (float affine)                                                   |
-| `src/tweak_x86_avx2.cpp`            | x86-64 AVX2 kernels (16-bit LUT gather, float affine)                               |
-| `src/tweak_neon.cpp`                | AArch64 NEON kernels                                                                |
-| `meson.build`, `meson_options.txt`, `pyproject.toml` | Build and Python wheel definition                    |
-| `.github/workflows/build.yml`       | CI: build, test and package for five platforms                                      |
-| `test/`                             | Kernel consistency (`meson test`) and end-to-end VapourSynth tests                   |
-| `tweak.cpp`                         | Original single-file source, reference only, not part of the build                   |
-| `vapoursynth/`                      | Bundled VapourSynth API 4 headers                                                    |
+| File                                                 | Description                                                                                     |
+|------------------------------------------------------|-------------------------------------------------------------------------------------------------|
+| `src/tweak_vs.cpp`                                   | VapourSynth API v4 frontend: parameter parsing, `Tweak`/`RGB` filters, `VapourSynthPluginInit2` |
+| `src/tweak_simd.h` / `src/tweak_simd.cpp`            | Kernel interface, CPU detection (`DetectX86Level`), scalar reference kernels, LUT builders      |
+| `src/tweak_x86_avx.cpp`                              | x86-64 AVX kernels (float affine)                                                               |
+| `src/tweak_x86_avx2.cpp`                             | x86-64 AVX2 kernels (16-bit LUT gather, float affine)                                           |
+| `src/tweak_neon.cpp`                                 | AArch64 NEON kernels                                                                            |
+| `meson.build`, `meson_options.txt`, `pyproject.toml` | Build and Python wheel definition                                                               |
+| `.github/workflows/build.yml`                        | CI: build, test and package for five platforms                                                  |
+| `test/`                                              | Kernel consistency (`meson test`) and end-to-end VapourSynth tests                              |
+| `tweak.cpp`                                          | Original single-file source, reference only, not part of the build                              |
+| `vapoursynth/`                                       | Bundled VapourSynth API 4 headers                                                               |
 
 ---
 
