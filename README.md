@@ -11,8 +11,8 @@ This project is built on top of [Noctem/vapoursynth-tweak](https://github.com/No
 ## Parameters
 
 ```
-Tweak(clip, sat, hue, bright, cont, coring, luma)
-RGB(clip, red, green, blue)
+core.tweak.Tweak(clip, sat, hue, bright, cont, coring, luma)
+core.tweak.RGB(clip, red, green, blue)
 ```
 
 | Parameter  | Type     | Default | Description                                                                             |
@@ -100,10 +100,6 @@ Each level is a separate static library compiled with its own instruction-set fl
 | `vapoursynth/`                      | Bundled VapourSynth API 4 headers                                                    |
 
 ---
-
-## Full Edit Summary
-
-See [Summary.md](Summary.md)
 
 ## License and Credit
 

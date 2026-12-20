@@ -20,9 +20,10 @@ if msvc
   add_project_arguments('/fp:precise', language : 'cpp')
 else
   add_project_arguments('-Wall', '-ffp-contract=off', language : 'cpp')
-  # No external runtime DLLs next to the plugin (the MSVC runtime is static
-  # via -Db_vscrt=mt, the system CRT is always present elsewhere).
-  add_project_link_arguments(['-static'], language : 'cpp')
+  # The plugin is a shared module: it must link against the dynamic runtime.
+  # Full static linking (-static) drags the static-only startup files
+  # (crtbeginT.o) and libc.a into the .so and fails to link; the system
+  # libstdc++/libc++ is present everywhere the plugin runs.
 endif
 
 # Each SIMD level is its own static library so that only its kernels are built
